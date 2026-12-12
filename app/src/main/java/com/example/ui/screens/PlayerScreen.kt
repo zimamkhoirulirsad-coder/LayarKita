@@ -106,6 +106,7 @@ fun PlayerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val item = viewModel.findById(mediaId)
     val preferredSubtitle by viewModel.preferredSubtitle.collectAsStateWithLifecycle()
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     if (item == null) {
         Box(
@@ -152,12 +153,28 @@ fun PlayerScreen(
         }
     }
 
+    // Batas kualitas dari Pengaturan; Hemat Data membatasi 480p di jaringan metered.
+    LaunchedEffect(appSettings.videoQuality, appSettings.dataSaver) {
+        val connectivity = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+            as? android.net.ConnectivityManager
+        val metered = connectivity?.isActiveNetworkMetered == true
+        val cap = if (appSettings.dataSaver && metered) {
+            minOf(appSettings.videoQuality.maxHeight, 480)
+        } else {
+            appSettings.videoQuality.maxHeight
+        }
+        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+            .buildUpon()
+            .setMaxVideoSize(Int.MAX_VALUE, cap)
+            .build()
+    }
+
     // Load video stream whenever mediaId or episode changes
     LaunchedEffect(mediaId, currentEpisodeNumber, activeVideoUrl) {
         hasPlaybackError = false
         isBuffering = true
         val savedEntry = viewModel.historyFor(mediaId)
-        val resumePos = if (savedEntry != null && savedEntry.episodeNumber == currentEpisodeNumber) {
+        val resumePos = if (appSettings.resumePlayback && savedEntry != null && savedEntry.episodeNumber == currentEpisodeNumber) {
             if (savedEntry.durationMs > 0L && savedEntry.positionMs < savedEntry.durationMs - 8_000L) {
                 savedEntry.positionMs
             } else 0L
@@ -173,6 +190,9 @@ fun PlayerScreen(
     }
 
     // Observe ExoPlayer playback state & errors
+    val autoplayNext by androidx.compose.runtime.rememberUpdatedState(
+        appSettings.autoplayNextEpisode && hasNextEpisode
+    )
     DisposableEffect(exoPlayer) {
         val listener = object : Player.Listener {
             override fun onIsPlayingChanged(playing: Boolean) {
@@ -185,7 +205,11 @@ fun PlayerScreen(
                     durationMs = exoPlayer.duration.coerceAtLeast(0L)
                 }
                 if (playbackState == Player.STATE_ENDED) {
-                    controlsVisible = true
+                    if (autoplayNext) {
+                        currentEpisodeNumber += 1
+                    } else {
+                        controlsVisible = true
+                    }
                 }
             }
 
@@ -353,6 +377,8 @@ fun PlayerScreen(
                     Text(
                         text = activeSubtitleText,
                         style = MaterialTheme.typography.bodyMedium,
+                        fontSize = MaterialTheme.typography.bodyMedium.fontSize *
+                            appSettings.subtitleTextScale,
                         color = Color.White,
                         textAlign = TextAlign.Center
                     )

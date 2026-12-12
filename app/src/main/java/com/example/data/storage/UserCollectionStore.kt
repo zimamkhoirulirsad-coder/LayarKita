@@ -131,6 +131,12 @@ class UserCollectionStore(private val context: Context) {
         }
     }
 
+    suspend fun clearWatchlist() {
+        context.collectionDataStore.edit { prefs ->
+            prefs[Keys.WATCHLIST_IDS] = emptySet()
+        }
+    }
+
     suspend fun setSubtitleLanguage(language: SubtitleLanguage) {
         context.collectionDataStore.edit { prefs ->
             prefs[Keys.SUBTITLE_LANGUAGE] = language.name

@@ -9,6 +9,10 @@ import com.example.data.model.MediaType
 import com.example.data.model.SubtitleLanguage
 import com.example.data.model.WatchHistoryEntry
 import com.example.data.repository.MediaRepository
+import com.example.data.settings.AccentColor
+import com.example.data.settings.AppSettings
+import com.example.data.settings.ThemeMode
+import com.example.data.settings.VideoQuality
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +38,9 @@ class LayarKitaViewModel(
 
     val preferredSubtitle: StateFlow<SubtitleLanguage> = repository.preferredSubtitle
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SubtitleLanguage.INDONESIA)
+
+    val appSettings: StateFlow<AppSettings> = repository.appSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
 
     private val _selectedGenre = MutableStateFlow<Genre?>(null)
     val selectedGenre: StateFlow<Genre?> = _selectedGenre.asStateFlow()
@@ -122,6 +129,50 @@ class LayarKitaViewModel(
         viewModelScope.launch {
             repository.setSubtitleLanguage(language)
         }
+    }
+
+    fun clearWatchlist() {
+        viewModelScope.launch { repository.clearWatchlist() }
+    }
+
+    fun setLiquidGlass(enabled: Boolean) {
+        viewModelScope.launch { repository.setLiquidGlass(enabled) }
+    }
+
+    fun setGlassPerformance(enabled: Boolean) {
+        viewModelScope.launch { repository.setGlassPerformance(enabled) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { repository.setThemeMode(mode) }
+    }
+
+    fun setAccent(accent: AccentColor) {
+        viewModelScope.launch { repository.setAccent(accent) }
+    }
+
+    fun setVideoQuality(quality: VideoQuality) {
+        viewModelScope.launch { repository.setVideoQuality(quality) }
+    }
+
+    fun setSubtitleTextScale(scale: Float) {
+        viewModelScope.launch { repository.setSubtitleTextScale(scale) }
+    }
+
+    fun setAutoplayNextEpisode(enabled: Boolean) {
+        viewModelScope.launch { repository.setAutoplayNextEpisode(enabled) }
+    }
+
+    fun setResumePlayback(enabled: Boolean) {
+        viewModelScope.launch { repository.setResumePlayback(enabled) }
+    }
+
+    fun setDataSaver(enabled: Boolean) {
+        viewModelScope.launch { repository.setDataSaver(enabled) }
+    }
+
+    fun setDownloadsWifiOnly(enabled: Boolean) {
+        viewModelScope.launch { repository.setDownloadsWifiOnly(enabled) }
     }
 
     fun findById(id: String): MediaItem? = repository.findById(id)

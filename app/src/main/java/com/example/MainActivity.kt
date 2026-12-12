@@ -7,7 +7,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.example.data.repository.MediaRepository
+import com.example.data.settings.AppSettings
+import com.example.data.settings.AppSettingsStore
 import com.example.data.storage.UserCollectionStore
 import com.example.ui.LayarKitaApp
 import com.example.ui.theme.LayarKitaTheme
@@ -21,10 +25,16 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
 
-        val repository = MediaRepository(UserCollectionStore(applicationContext))
+        val settingsStore = AppSettingsStore(applicationContext)
+        val repository = MediaRepository(UserCollectionStore(applicationContext), settingsStore)
 
         setContent {
-            LayarKitaTheme {
+            val appSettings by settingsStore.settings
+                .collectAsState(initial = AppSettings())
+            LayarKitaTheme(
+                themeMode = appSettings.themeMode,
+                accent = appSettings.accent
+            ) {
                 val viewModel: LayarKitaViewModel = viewModel(
                     factory = LayarKitaViewModel.Factory(repository)
                 )

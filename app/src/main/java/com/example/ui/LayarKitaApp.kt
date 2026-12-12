@@ -5,27 +5,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,13 +44,20 @@ import com.example.ui.screens.DetailScreen
 import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.PlayerScreen
+import com.example.ui.components.GlassNavBar
+import com.example.ui.components.GlassNavDestination
+import com.example.ui.components.captureBackdrop
+import com.example.ui.components.rememberBackdropState
 import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.SettingsScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.LayarKitaViewModel
 
 private const val ROUTE_BERANDA = "beranda"
 private const val ROUTE_JELAJAH = "jelajah"
 private const val ROUTE_CARI = "cari"
 private const val ROUTE_KOLEKSI = "koleksi"
+private const val ROUTE_PENGATURAN = "pengaturan"
 private const val ROUTE_DETAIL = "detail/{mediaId}"
 private const val ROUTE_PLAYER = "player/{mediaId}/{episodeNumber}"
 
@@ -94,6 +97,13 @@ private val TopLevelDestinations = listOf(
         selectedIcon = Icons.Rounded.Bookmarks,
         unselectedIcon = Icons.Outlined.Bookmarks,
         testTag = "nav_tab_koleksi"
+    ),
+    BottomNavDestination(
+        route = ROUTE_PENGATURAN,
+        labelRes = R.string.nav_pengaturan,
+        selectedIcon = Icons.Rounded.Settings,
+        unselectedIcon = Icons.Outlined.Settings,
+        testTag = "nav_tab_pengaturan"
     )
 )
 
@@ -110,8 +120,11 @@ fun LayarKitaApp(
         ROUTE_BERANDA,
         ROUTE_JELAJAH,
         ROUTE_CARI,
-        ROUTE_KOLEKSI
+        ROUTE_KOLEKSI,
+        ROUTE_PENGATURAN
     )
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
+    val backdrop = rememberBackdropState()
 
     fun navigateTopLevel(route: String) {
         navController.navigate(route) {
@@ -184,55 +197,35 @@ fun LayarKitaApp(
                 }
             }
         } else {
-            Scaffold(
-                containerColor = MaterialTheme.colorScheme.background,
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                bottomBar = {
-                    if (showTopLevelNav) {
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
-                            tonalElevation = 0.dp,
-                            windowInsets = WindowInsets.navigationBars
-                        ) {
-                            TopLevelDestinations.forEach { dest ->
-                                val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
-                                NavigationBarItem(
-                                    selected = selected,
-                                    onClick = { navigateTopLevel(dest.route) },
-                                    icon = {
-                                        Icon(
-                                            imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                            contentDescription = stringResource(dest.labelRes)
-                                        )
-                                    },
-                                    label = {
-                                        Text(
-                                            text = stringResource(dest.labelRes),
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
-                                    },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primary,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    ),
-                                    modifier = Modifier.testTag(dest.testTag)
-                                )
-                            }
-                        }
-                    }
-                }
-            ) { innerPadding ->
+            Box(modifier = Modifier.fillMaxSize()) {
                 LayarKitaNavHost(
                     navController = navController,
                     viewModel = viewModel,
-                    contentPadding = innerPadding,
+                    contentPadding = PaddingValues(bottom = if (showTopLevelNav) 92.dp else 0.dp),
                     onOpenDetail = ::openDetail,
                     onOpenPlayer = ::openPlayer,
-                    onNavigateTopLevel = ::navigateTopLevel
+                    onNavigateTopLevel = ::navigateTopLevel,
+                    modifier = Modifier.captureBackdrop(backdrop)
                 )
+                if (showTopLevelNav) {
+                    GlassNavBar(
+                        destinations = TopLevelDestinations.map { dest ->
+                            GlassNavDestination(
+                                route = dest.route,
+                                label = stringResource(dest.labelRes),
+                                selectedIcon = dest.selectedIcon,
+                                unselectedIcon = dest.unselectedIcon,
+                                testTag = dest.testTag
+                            )
+                        },
+                        selectedRoute = currentRoute,
+                        backdrop = backdrop,
+                        glassEnabled = appSettings.liquidGlass,
+                        glassPerformance = appSettings.glassPerformance,
+                        onNavigate = ::navigateTopLevel,
+                        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                    )
+                }
             }
         }
     }
@@ -245,12 +238,13 @@ private fun LayarKitaNavHost(
     contentPadding: PaddingValues,
     onOpenDetail: (String) -> Unit,
     onOpenPlayer: (String, Int) -> Unit,
-    onNavigateTopLevel: (String) -> Unit
+    onNavigateTopLevel: (String) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     NavHost(
         navController = navController,
         startDestination = ROUTE_BERANDA,
-        modifier = Modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         composable(ROUTE_BERANDA) {
             HomeScreen(
@@ -290,6 +284,13 @@ private fun LayarKitaNavHost(
                 onMediaClick = onOpenDetail,
                 onPlayMedia = onOpenPlayer,
                 onNavigateToExplore = { onNavigateTopLevel(ROUTE_JELAJAH) },
+                contentPadding = contentPadding
+            )
+        }
+
+        composable(ROUTE_PENGATURAN) {
+            SettingsScreen(
+                viewModel = viewModel,
                 contentPadding = contentPadding
             )
         }

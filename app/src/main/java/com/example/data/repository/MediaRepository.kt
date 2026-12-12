@@ -6,11 +6,17 @@ import com.example.data.model.MediaItem
 import com.example.data.model.MediaType
 import com.example.data.model.SubtitleLanguage
 import com.example.data.model.WatchHistoryEntry
+import com.example.data.settings.AccentColor
+import com.example.data.settings.AppSettings
+import com.example.data.settings.AppSettingsStore
+import com.example.data.settings.ThemeMode
+import com.example.data.settings.VideoQuality
 import com.example.data.storage.UserCollectionStore
 import kotlinx.coroutines.flow.Flow
 
 class MediaRepository(
-    private val collectionStore: UserCollectionStore
+    private val collectionStore: UserCollectionStore,
+    private val settingsStore: AppSettingsStore
 ) {
     val allItems: List<MediaItem> = SampleCatalog.items
 
@@ -25,6 +31,8 @@ class MediaRepository(
     val watchHistory: Flow<List<WatchHistoryEntry>> = collectionStore.watchHistory
 
     val preferredSubtitle: Flow<SubtitleLanguage> = collectionStore.preferredSubtitle
+
+    val appSettings: Flow<AppSettings> = settingsStore.settings
 
     suspend fun initialize() {
         collectionStore.seedDefaultsIfNeeded()
@@ -83,4 +91,17 @@ class MediaRepository(
 
     suspend fun setSubtitleLanguage(language: SubtitleLanguage) =
         collectionStore.setSubtitleLanguage(language)
+
+    suspend fun clearWatchlist() = collectionStore.clearWatchlist()
+
+    suspend fun setLiquidGlass(enabled: Boolean) = settingsStore.setLiquidGlass(enabled)
+    suspend fun setGlassPerformance(enabled: Boolean) = settingsStore.setGlassPerformance(enabled)
+    suspend fun setThemeMode(mode: ThemeMode) = settingsStore.setThemeMode(mode)
+    suspend fun setAccent(accent: AccentColor) = settingsStore.setAccent(accent)
+    suspend fun setVideoQuality(quality: VideoQuality) = settingsStore.setVideoQuality(quality)
+    suspend fun setSubtitleTextScale(scale: Float) = settingsStore.setSubtitleTextScale(scale)
+    suspend fun setAutoplayNextEpisode(enabled: Boolean) = settingsStore.setAutoplayNextEpisode(enabled)
+    suspend fun setResumePlayback(enabled: Boolean) = settingsStore.setResumePlayback(enabled)
+    suspend fun setDataSaver(enabled: Boolean) = settingsStore.setDataSaver(enabled)
+    suspend fun setDownloadsWifiOnly(enabled: Boolean) = settingsStore.setDownloadsWifiOnly(enabled)
 }
