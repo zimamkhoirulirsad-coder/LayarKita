@@ -1,0 +1,6 @@
+{
+  "name": "LayarKita",
+  "description": "Aplikasi streaming film dan serial berbahasa Indonesia dengan mode gelap biru-hijau malam dan pemutar Media3 ExoPlayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

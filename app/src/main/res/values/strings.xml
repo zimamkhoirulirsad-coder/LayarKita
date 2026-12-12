@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">LayarKita</string>
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_jelajah">Jelajah</string>
+    <string name="nav_cari">Cari</string>
+    <string name="nav_koleksi">Koleksi</string>
+
+    <string name="section_featured">Unggulan Malam Ini</string>
+    <string name="section_continue_watching">Lanjutkan Menonton</string>
+    <string name="section_trending">Sedang Tren</string>
+    <string name="section_top_rated">Rating Tertinggi</string>
+    <string name="section_similar">Mirip dengan Ini</string>
+    <string name="section_episodes">Daftar Episode</string>
+    <string name="section_cast">Pemeran Utama</string>
+    <string name="section_synopsis">Sinopsis</string>
+
+    <string name="action_play">Putar</string>
+    <string name="action_resume">Lanjutkan</string>
+    <string name="action_detail">Detail</string>
+    <string name="action_add_watchlist">Koleksi</string>
+    <string name="action_in_watchlist">Tersimpan</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_clear_search">Hapus pencarian</string>
+    <string name="action_clear_history">Hapus Riwayat</string>
+    <string name="action_next_episode">Episode Berikutnya</string>
+
+    <string name="filter_all">Semua</string>
+    <string name="filter_movie">Film</string>
+    <string name="filter_series">Serial</string>
+
+    <string name="explore_title">Jelajah Katalog</string>
+    <string name="explore_subtitle">Temukan film dan serial pilihan sesuai seleramu</string>
+    <string name="explore_empty">Tidak ada tayangan yang cocok dengan filter ini.</string>
+    <string name="explore_count_format">%1$d tayangan ditemukan</string>
+
+    <string name="search_title">Cari Tayangan</string>
+    <string name="search_placeholder">Judul, genre, pemeran, atau sinopsis…</string>
+    <string name="search_popular_suggestions">Pencarian Populer</string>
+    <string name="search_empty_title">Belum ada hasil</string>
+    <string name="search_empty_hint">Coba kata kunci lain seperti nama pemeran, genre, atau potongan sinopsis.</string>
+    <string name="search_results_count">%1$d hasil ditemukan</string>
+
+    <string name="collection_title">Koleksi Saya</string>
+    <string name="collection_tab_watchlist">Daftar Tonton</string>
+    <string name="collection_tab_history">Riwayat</string>
+    <string name="collection_watchlist_empty_title">Daftar tonton masih kosong</string>
+    <string name="collection_watchlist_empty_hint">Ketuk tombol Koleksi pada film atau serial favoritmu untuk menyimpannya di sini.</string>
+    <string name="collection_history_empty_title">Belum ada riwayat tontonan</string>
+    <string name="collection_history_empty_hint">Tayangan yang kamu putar akan muncul otomatis agar mudah dilanjutkan kapan saja.</string>
+
+    <string name="player_speed">Kecepatan</string>
+    <string name="player_subtitle">Subtitle</string>
+    <string name="player_subtitle_id">Indonesia</string>
+    <string name="player_subtitle_en">English</string>
+    <string name="player_subtitle_off">Mati</string>
+    <string name="player_rewind_10">Mundur 10 detik</string>
+    <string name="player_forward_10">Maju 10 detik</string>
+    <string name="player_play_pause">Putar atau jeda</string>
+    <string name="player_buffering">Memuat tayangan…</string>
+    <string name="player_error">Gagal memuat video. Periksa koneksi internet lalu coba lagi.</string>
+    <string name="player_retry">Coba Lagi</string>
+    <string name="player_episode_label">Episode %1$d</string>
+    <string name="player_now_playing">Sedang Diputar</string>
+</resources>
