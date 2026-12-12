@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">LayarKita</string>
     <string name="nav_beranda">Beranda</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_vip">VIP</string>
+    <string name="nav_me">Me</string>
     <string name="nav_jelajah">Jelajah</string>
     <string name="nav_cari">Cari</string>
     <string name="nav_koleksi">Koleksi</string>

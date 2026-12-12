@@ -7,16 +7,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
@@ -49,11 +45,15 @@ import com.example.ui.components.GlassNavDestination
 import com.example.ui.components.captureBackdrop
 import com.example.ui.components.rememberBackdropState
 import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.MeScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.screens.VipScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.viewmodel.LayarKitaViewModel
 
 private const val ROUTE_BERANDA = "beranda"
+private const val ROUTE_VIP = "vip"
+private const val ROUTE_ME = "me"
 private const val ROUTE_JELAJAH = "jelajah"
 private const val ROUTE_CARI = "cari"
 private const val ROUTE_KOLEKSI = "koleksi"
@@ -72,38 +72,24 @@ private data class BottomNavDestination(
 private val TopLevelDestinations = listOf(
     BottomNavDestination(
         route = ROUTE_BERANDA,
-        labelRes = R.string.nav_beranda,
+        labelRes = R.string.nav_home,
         selectedIcon = Icons.Rounded.Home,
         unselectedIcon = Icons.Outlined.Home,
-        testTag = "nav_tab_beranda"
+        testTag = "nav_tab_home"
     ),
     BottomNavDestination(
-        route = ROUTE_JELAJAH,
-        labelRes = R.string.nav_jelajah,
-        selectedIcon = Icons.Rounded.Explore,
-        unselectedIcon = Icons.Outlined.Explore,
-        testTag = "nav_tab_jelajah"
+        route = ROUTE_VIP,
+        labelRes = R.string.nav_vip,
+        selectedIcon = Icons.Rounded.Star,
+        unselectedIcon = Icons.Outlined.Star,
+        testTag = "nav_tab_vip"
     ),
     BottomNavDestination(
-        route = ROUTE_CARI,
-        labelRes = R.string.nav_cari,
-        selectedIcon = Icons.Rounded.Search,
-        unselectedIcon = Icons.Outlined.Search,
-        testTag = "nav_tab_cari"
-    ),
-    BottomNavDestination(
-        route = ROUTE_KOLEKSI,
-        labelRes = R.string.nav_koleksi,
-        selectedIcon = Icons.Rounded.Bookmarks,
-        unselectedIcon = Icons.Outlined.Bookmarks,
-        testTag = "nav_tab_koleksi"
-    ),
-    BottomNavDestination(
-        route = ROUTE_PENGATURAN,
-        labelRes = R.string.nav_pengaturan,
-        selectedIcon = Icons.Rounded.Settings,
-        unselectedIcon = Icons.Outlined.Settings,
-        testTag = "nav_tab_pengaturan"
+        route = ROUTE_ME,
+        labelRes = R.string.nav_me,
+        selectedIcon = Icons.Rounded.Person,
+        unselectedIcon = Icons.Outlined.Person,
+        testTag = "nav_tab_me"
     )
 )
 
@@ -118,11 +104,18 @@ fun LayarKitaApp(
 
     val showTopLevelNav = currentRoute in setOf(
         ROUTE_BERANDA,
+        ROUTE_VIP,
+        ROUTE_ME,
         ROUTE_JELAJAH,
-        ROUTE_CARI,
         ROUTE_KOLEKSI,
         ROUTE_PENGATURAN
     )
+    // Sub-layar dari Me/Jelajah tetap menyorot tab induknya di navbar.
+    val selectedNavRoute = when (currentRoute) {
+        ROUTE_KOLEKSI, ROUTE_PENGATURAN -> ROUTE_ME
+        ROUTE_JELAJAH, ROUTE_CARI -> ROUTE_BERANDA
+        else -> currentRoute
+    }
     val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
     val backdrop = rememberBackdropState()
 
@@ -158,7 +151,7 @@ fun LayarKitaApp(
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
                     TopLevelDestinations.forEach { dest ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                        val selected = dest.route == selectedNavRoute
                         NavigationRailItem(
                             selected = selected,
                             onClick = { navigateTopLevel(dest.route) },
@@ -218,7 +211,7 @@ fun LayarKitaApp(
                                 testTag = dest.testTag
                             )
                         },
-                        selectedRoute = currentRoute,
+                        selectedRoute = selectedNavRoute,
                         backdrop = backdrop,
                         glassEnabled = appSettings.liquidGlass,
                         glassPerformance = appSettings.glassPerformance,
@@ -257,6 +250,23 @@ private fun LayarKitaNavHost(
                     onNavigateTopLevel(ROUTE_JELAJAH)
                 },
                 onNavigateToSearch = { onNavigateTopLevel(ROUTE_CARI) },
+                contentPadding = contentPadding
+            )
+        }
+
+        composable(ROUTE_VIP) {
+            VipScreen(
+                viewModel = viewModel,
+                contentPadding = contentPadding
+            )
+        }
+
+        composable(ROUTE_ME) {
+            MeScreen(
+                viewModel = viewModel,
+                onOpenCollection = { navController.navigate(ROUTE_KOLEKSI) },
+                onOpenSettings = { navController.navigate(ROUTE_PENGATURAN) },
+                onOpenVip = { onNavigateTopLevel(ROUTE_VIP) },
                 contentPadding = contentPadding
             )
         }
