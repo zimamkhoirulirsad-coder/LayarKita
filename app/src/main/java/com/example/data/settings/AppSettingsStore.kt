@@ -21,7 +21,7 @@ enum class ThemeMode(val label: String) {
 enum class AccentColor(val label: String, val argb: Long) {
     TEAL("Teal", 0xFF14C8B8),
     PURPLE("Ungu", 0xFF9B7EDE),
-    BLUE("Biru", 0xFF4DA3FF),
+    BLUE("Biru", 0xFF0A84FF),
     PINK("Merah Muda", 0xFFFF7EB6),
     GOLD("Emas", 0xFFF4B860),
     GREEN("Hijau", 0xFF5FD68B)
@@ -39,7 +39,7 @@ data class AppSettings(
     val liquidGlass: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val glassPerformance: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val accent: AccentColor = AccentColor.TEAL,
+    val accent: AccentColor = AccentColor.BLUE,
     val videoQuality: VideoQuality = VideoQuality.AUTO,
     val subtitleTextScale: Float = 1f,
     val autoplayNextEpisode: Boolean = true,

@@ -3,6 +3,7 @@ package com.example.ui.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -79,7 +81,10 @@ fun GlassNavBar(
             glassEnabled = glassEnabled,
             glassPerformance = glassPerformance,
             shape = RoundedCornerShape(percent = 50),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 30.dp,
+            // Sorotan specular kaca mengikuti pusat pill pilihan.
+            highlightFraction = (travel + 0.5f) / destinations.size
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val tabWidth = maxWidth / destinations.size
@@ -96,9 +101,20 @@ fun GlassNavBar(
                         }
                         .clip(RoundedCornerShape(percent = 50))
                         .background(
-                            MaterialTheme.colorScheme.onSurface.copy(
-                                alpha = if (glassEnabled) 0.16f else 0.10f
+                            // Pill pilihan "terangkat": putih tembus pandang,
+                            // lebih pekat di tema terang (gaya BitChord/iOS).
+                            Color.White.copy(
+                                alpha = when {
+                                    !glassEnabled -> 0.10f
+                                    MaterialTheme.colorScheme.surface.luminance() > 0.5f -> 0.50f
+                                    else -> 0.14f
+                                }
                             )
+                        )
+                        .border(
+                            width = 0.5.dp,
+                            color = Color.White.copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(percent = 50)
                         )
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -131,17 +147,17 @@ fun GlassNavBar(
                                         },
                                         contentDescription = dest.label,
                                         tint = if (selected) {
-                                            MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onSurface
                                         } else {
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                         },
-                                        modifier = Modifier.size(26.dp)
+                                        modifier = Modifier.size(28.dp)
                                     )
                                     Text(
                                         text = dest.label,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (selected) {
-                                            MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onSurface
                                         } else {
                                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                         }
